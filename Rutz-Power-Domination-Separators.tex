@@ -1,0 +1,285 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[letterpaper,margin=1.02in]{geometry}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Power domination and balanced vertex separators in cubic planar graphs},
+  pdfauthor={Leandre Rutz},pdfsubject={Graph theory}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\sw}{s_{\mathrm w}}
+\newcommand{\pd}{\gamma_{\!P}}
+\newcommand{\ceil}[1]{\left\lceil #1\right\rceil}
+\newcommand{\record}{\href{https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch.txt\#L1535}{\texttt{8d84daea}}}
+\title{Power domination and balanced vertex separators\\in cubic planar graphs}
+\author{Leandre Rutz}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An AutoGraphForge conjecture asserts that the well-splitting number of a
+cubic planar graph is at most its power domination number plus two. We
+construct, for every even $m\ge4$, a connected bipartite cubic planar graph
+with well-splitting number $m$ and power domination number $\lceil m/3\rceil$.
+The difference between the two parameters is unbounded, and the optimal
+multiplicative constant in this graph class is three. The lower bound for
+the separator follows by counting disjoint pairs of layers that meet an
+intact path. A separate finite check gives the dodecahedral graph as a
+20-vertex counterexample.
+\end{abstract}
+
+\section{The conjecture}
+
+Let $G$ be a finite simple graph on $n$ vertices. A set $S\subseteq V(G)$
+is \emph{well-splitting} if every component of $G-S$ has at most
+$\lceil(n-|S|)/2\rceil$ vertices. Write $\sw(G)$ for the minimum size of
+such a set. The ceiling is taken after the vertices of $S$ have been
+removed, as in the GraphCalc definition~\cite{graphcalc}.
+
+In \emph{zero forcing}, a blue vertex with exactly one white neighbor
+turns that neighbor blue. The minimum number of initially blue vertices
+from which the entire graph can be colored is $Z(G)$. In \emph{power
+domination}, one chooses a set $P$ of sensors and initially colors $P$
+and all its neighbors blue. The same forcing rule then applies. The
+minimum number of sensors is $\pd(G)$.
+
+Record \record\ in the catalogue accompanying Pastorek's
+AutoGraphForge paper~\cite{pastorek} proposes that a nontrivial cubic
+planar graph satisfies
+\begin{equation}
+  \sw(G)\le \pd(G)+2.                                      \label{eq:conj}
+\end{equation}
+The construction below gives connected bipartite counterexamples. Earlier
+work studied power domination on Cartesian cylinders~\cite{barrera} and
+on hexagonal honeycomb meshes~\cite{ferrero}. Here each internal layer
+carries a perfect matching, and the two end layers are cycles.
+
+\begin{theorem}\label{thm:family}
+For every even $m\ge4$ there is a connected bipartite cubic planar graph
+$G_m$ of order $m(4m+1)$ for which
+\[
+   \sw(G_m)=Z(G_m)=m,\qquad \pd(G_m)=\ceil{m/3}.
+\]
+\end{theorem}
+
+For $m=6$, deleting one layer splits the graph into two sets of 72
+vertices. Deleting any five vertices leaves at least 84 vertices in one
+component. Two sensors on the outer rim suffice to observe all 150.
+
+\clearpage
+\section{A general bound}
+
+\begin{lemma}\label{lem:bound}
+If $G$ is connected, has at least two vertices, and has maximum degree
+$\Delta$, then $\sw(G)\le Z(G)\le\Delta\,\pd(G)$.
+\end{lemma}
+
+\begin{proof}
+Fix a successful zero forcing process with $k$ initially blue vertices and
+perform its forces one at a time. A vertex can force at most once, since
+all its neighbors are blue immediately afterwards. After $t$ forces there
+are $t$ vertices that have forced, $k$ blue vertices that have yet to
+force, and $n-k-t$ white vertices. No edge joins the first group to the
+third. For $t=\lfloor(n-k)/2\rfloor$, deleting the middle group therefore
+leaves components of order at most $\lceil(n-k)/2\rceil$. This gives
+$\sw(G)\le k$.
+
+The second inequality is due to Benson et al.~\cite[Theorem~3.2]{benson}.
+For a direct proof, take a minimum power dominating set $P$. For each
+$v\in P$ designate one neighbor $u_v$, and initially color every vertex in
+$N[v]\setminus\{u_v\}$ for ordinary zero forcing, where $N[v]$ denotes
+$v$ and its neighbors. At most $\sum_{v\in P}\deg(v)$ vertices are used.
+Each $v$ can force $u_v$ if it is still white. The entire closed
+neighborhood of $P$ is then blue, so the power domination process
+finishes the coloring.
+\end{proof}
+
+\section{A family attaining the cubic bound}
+
+Fix an even integer $m\ge4$. Write $C_m$ on the index set
+$\mathbb Z/m\mathbb Z$ as the union of two perfect matchings
+\[
+ M_0=\{\{2a,2a+1\}:0\le a<m/2\},\qquad
+ M_1=\{\{2a+1,2a+2\}:0\le a<m/2\}.
+\]
+The vertices of $G_m$ are $(i,j)$ with $i\in\mathbb Z/m\mathbb Z$ and
+$0\le j\le4m$. Join $(i,j)$ to $(i,j+1)$ whenever $j<4m$. The resulting
+$m$ disjoint paths are the \emph{rails}. In each internal layer $j$,
+insert the matching $M_{j\bmod 2}$ on the first coordinates. In layers
+$0$ and $4m$ insert the full cycle $C_m$. These two cycles are the
+\emph{rims}.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,line cap=round,line join=round]
+  \begin{scope}[xshift=-2.05cm]
+    \foreach \j/\r in {0/1.35,1/1.04,2/.73,3/.42}{
+      \foreach \i in {0,...,5}{
+        \coordinate (a-\j-\i) at ({90-60*\i}:\r);
+      }
+    }
+    \foreach \i in {0,...,5}{
+      \pgfmathtruncatemacro{\nexti}{mod(\i+1,6)}
+      \draw (a-0-\i) -- (a-0-\nexti);
+      \draw (a-0-\i) -- (a-3-\i);
+      \draw[densely dashed] (a-3-\i) -- ({90-60*\i}:.23);
+    }
+    \foreach \j/\first in {1/1,2/0,3/1}{
+      \foreach \k in {0,1,2}{
+        \pgfmathtruncatemacro{\i}{2*\k+\first}
+        \pgfmathtruncatemacro{\nexti}{mod(\i+1,6)}
+        \draw (a-\j-\i) -- (a-\j-\nexti);
+      }
+    }
+    \foreach \j in {0,...,3}{\foreach \i in {0,...,5}{\fill (a-\j-\i) circle (1.15pt);}}
+    \foreach \i in {0,3}{\draw[fill=white,line width=.8pt] (a-0-\i) circle (3.15pt);
+      \fill (a-0-\i) circle (1.15pt);}
+    \node[font=\small] at (0,-1.68) {(a) Two rim sensors};
+  \end{scope}
+  \begin{scope}[xshift=2.05cm]
+    \foreach \i in {0,...,5}{
+      \coordinate (u\i) at ({90-60*\i}:1.13);
+      \coordinate (v\i) at ({90-60*\i}:.68);
+      \draw (u\i) -- (v\i);
+    }
+    \foreach \i/\h in {0/1,2/3,4/5}{\draw (u\i) -- (u\h);}
+    \foreach \i/\h in {1/2,3/4,5/0}{\draw (v\i) -- (v\h);}
+    \foreach \i in {0,...,5}{\fill (u\i) circle (1.4pt);\fill (v\i) circle (1.4pt);}
+    \node[font=\small] at (0,-1.68) {(b) A two-layer band};
+  \end{scope}
+\end{tikzpicture}
+\caption{Four outer layers of $G_6$ are shown in (a). The circled
+vertices observe the whole outer rim in the initial step. In (b), two
+consecutive internal layers form a 12-cycle meeting all six rails.}
+\label{fig:bands}
+\end{figure}
+
+The graph is connected because every rail meets the first rim. Each
+internal vertex has two rail neighbors and one matching neighbor. Each rim
+vertex has one rail neighbor and two rim neighbors. Thus $G_m$ is cubic.
+Drawing the layers on concentric regular $m$-gons gives a plane
+embedding, and the parity of $i+j$ gives a bipartition.
+
+Coloring the initial rim blue gives $Z(G_m)\le m$. Indeed, when all
+layers through $j$ are blue, the only possible white neighbor of $(i,j)$
+is $(i,j+1)$. Every successive layer can therefore be colored. For power
+domination, place sensors at $(0,0),(3,0),(6,0),\ldots$, stopping before
+the first coordinate reaches $m$. The gap between successive sensors
+around the rim is at most three edges, so their closed neighborhoods cover
+the rim. This gives $\pd(G_m)\le\lceil m/3\rceil$.
+
+\clearpage
+\section{The separator lower bound and sharpness}
+
+\begin{proof}[Proof of Theorem~\ref{thm:family}]
+Deleting the middle layer $j=2m$ leaves $2m$ layers on each side.
+Each side has $2m^2$ vertices, so $\sw(G_m)\le m$.
+For the reverse inequality, take $S$ with $|S|\le m-1$. Some rail $R$
+avoids $S$.
+For $0\le a<2m$, let $B_a$ consist of layers $2a$ and $2a+1$.
+Each band $B_a$ contains a cycle through all its $2m$ vertices.
+To see this, take the two alternating matchings and the rail edges
+between them. Every vertex has degree two in their union, and contracting
+the rail edges gives the connected graph $M_0\cup M_1=C_m$. The union
+was therefore a single cycle before contraction. The additional rim
+edges in $B_0$ preserve connectivity. The bands are pairwise disjoint,
+so at least $m+1$ avoid
+$S$. Each of these meets the intact rail $R$, placing all their vertices
+in a single component of $G_m-S$. Its order is at least $2m(m+1)$.
+Since $n=m(4m+1)$ is even,
+\[
+  2m(m+1)>\frac{m(4m+1)}2=\ceil{n/2}
+              \ \ge\ \ceil{(n-|S|)/2}.
+\]
+Hence $S$ is too small, proving $\sw(G_m)=m$. By Lemma~\ref{lem:bound},
+$Z(G_m)\ge m$ and $\pd(G_m)\ge\lceil m/3\rceil$. The rim constructions
+attain both bounds.
+\end{proof}
+
+The calculation also allows independent choices in each band. One may
+interchange $M_0$ and $M_1$ within any of the pairs of layers
+$(2a,2a+1)$, retaining both full end cycles. Each band still contains a
+cycle on all its vertices, and the forcing argument uses only the rail
+edges between layers. The formulas in Theorem~\ref{thm:family} therefore
+hold for all these choices.
+
+\begin{corollary}\label{cor:end}
+The graph $G_6$ violates~\eqref{eq:conj}. More generally, among connected
+bipartite cubic planar graphs the difference $\sw-\pd$ is unbounded, and
+the smallest constant $C$ for which $\sw(G)\le C\pd(G)$ always holds is
+$C=3$.
+\end{corollary}
+
+\begin{proof}
+$G_6$ has $6\cdot25=150$ vertices, with $\sw(G_6)=6$ and $\pd(G_6)=2$.
+The right side of~\eqref{eq:conj} is therefore $4$. For $m=6t$,
+$t\ge1$, the two values are $6t$ and $2t$. Their difference is $4t$ and
+their ratio is $3$. Lemma~\ref{lem:bound} supplies the matching upper
+bound on the ratio for every cubic graph.
+\end{proof}
+
+\medskip
+\noindent\emph{A smaller witness.}
+Write the dodecahedral graph as $P(10,2)$ with edges
+$u_i u_{i+1},\,u_i v_i,\,v_i v_{i+2}$ for indices modulo ten.
+The sensors $u_0,u_3$ observe every vertex, and a single sensor stops
+after its closed neighborhood. For $0\le k\le6$, deleting each $k$-subset
+in turn and minimizing the largest remaining component order gives,
+respectively, $20,19,18,16,14,10,7$. Thus $\pd=2$ and $\sw=6$.
+The \href{https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/cegis_refuted.json}{catalogue's refutation data}
+already use this graph for other conjectures, including \texttt{dd63b6fb}
+on sub-total domination. The enumeration is included in the source.
+
+\begin{thebibliography}{9}\small
+\bibitem{barrera}
+R. Barrera and D. Ferrero, Power domination in cylinders, tori, and
+generalized Petersen graphs, \emph{Networks} \textbf{58} (2011), 43--49.
+\href{https://doi.org/10.1002/net.20413}{doi:10.1002/net.20413}.
+\bibitem{benson}
+K. F. Benson, D. Ferrero, M. Flagg, V. Furst, L. Hogben, V. Vasilevska,
+and B. Wissman, Zero forcing and power domination for graph products,
+\emph{Australas. J. Combin.} \textbf{70} (2018), 221--235.
+\href{https://ajc.maths.uq.edu.au/pdf/70/ajc_v70_p221.pdf}{Journal version}.
+\bibitem{ferrero}
+D. Ferrero, S. Varghese, and A. Vijayakumar, Power domination in
+honeycomb networks, \emph{J. Discrete Math. Sci. Cryptogr.}
+\textbf{14} (2011), 521--529.
+\href{https://doi.org/10.1080/09720529.2011.10698353}{doi:10.1080/09720529.2011.10698353}.
+\bibitem{graphcalc}
+GraphCalc, \emph{Zero forcing}, version 2.0.0,
+\href{https://graphcalc.readthedocs.io/en/stable/api/graphs/invariants/zero_forcing.html}{invariant documentation}
+and \href{https://graphcalc.readthedocs.io/en/latest/_modules/graphcalc/graphs/invariants/zero_forcing.html\#is_well_splitting_set}{well-splitting predicate}.
+\bibitem{pastorek}
+J. Pastorek, \emph{AutoGraphForge: Towards Automated Graph Theory Discovery},
+\href{https://arxiv.org/abs/2609.03478}{arXiv:2609.03478} (2026).
+\href{https://github.com/JanPastorek/AutoGraphForge/blob/4d1a8afc99447cacd2328cca20e47b6493e8dbc5/results/survivors_by_touch.txt\#L1535}{Conjecture catalogue, line 1535 of revision \texttt{4d1a8af}}.
+\end{thebibliography}
+\end{document}
+
+% Reproducible finite check for the dodecahedral graph.
+% Python 3 with NetworkX. Label u_i by i and v_i by 10+i.
+% from itertools import combinations
+% import networkx as nx
+% D = nx.Graph()
+% for i in range(10):
+%     D.add_edges_from([(i, (i+1)%10), (i, i+10), (i+10, 10+(i+2)%10)])
+% def largest_after(S):
+%     H = D.subgraph(set(D).difference(S))
+%     return max(len(C) for C in nx.connected_components(H))
+% values = [min(largest_after(S) for S in combinations(D, k)) for k in range(7)]
+% assert values == [20, 19, 18, 16, 14, 10, 7]
+% def observed(P):
+%     blue = set(P).union(*(set(D[v]) for v in P))
+%     while True:
+%         unobserved = [set(D[v]) - blue for v in blue]
+%         new = set().union(*(A for A in unobserved if len(A) == 1))
+%         if not new:
+%             return len(blue)
+%         blue.update(new)
+% assert observed((0, 3)) == 20
+% assert all(observed((v,)) == 4 for v in D)
